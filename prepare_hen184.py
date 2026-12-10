@@ -27,9 +27,9 @@ def explain_manual_download():
     print('  3. Rename it to hen1402_184.bin and put it here:')
     print('     ' + str(DEST))
     print('  4. Re-run START_HEN_1402_EXPERIMENTAL.bat.')
-    print('  Expected size: 764096 bytes (PhantomHEN build)')
+    print('  Expected size: 764096 bytes (RedHEN build)')
     print('  Expected SHA-256: ' + EXPECTED_SHA256)
-    print('  Use the PhantomHEN hen1402_184.bin from this project.')
+    print('  Use the RedHEN hen1402_184.bin from this project.')
     print('')
 
 def ensure_hen184(allow_download=True):
