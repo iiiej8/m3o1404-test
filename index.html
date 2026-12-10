@@ -6,10 +6,22 @@
   <title>RedHEN — RedTeam</title>
   <link rel="stylesheet" href="style.css"/>
   <style>
+    :root {
+      --red:      #dc2626;
+      --red-hi:   #ff2424;
+      --red-deep: #7f1d1d;
+      --ink:      #fca5a5;
+      --ink-sub:  #f87171;
+      --bg:       #050507;
+      --panel:    #0c0709;
+      --box:      #090608;
+      --mono:     "Courier New", Courier, monospace;
+    }
+
     /* ══ RED GATE OVERLAY ══════════════════════════════════════════ */
     #pwOverlay {
       position: fixed; inset: 0; z-index: 999;
-      background: #000;
+      background: var(--bg);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       transition: opacity 0.6s;
@@ -17,74 +29,85 @@
     #pwOverlay.fade-out { opacity: 0; pointer-events: none; }
     #pwOverlay.hidden   { display: none; }
 
-    #pwCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #pwCanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.45; }
 
     .pw-inner {
       position: relative; z-index: 2;
       display: flex; flex-direction: column;
-      align-items: center; gap: 16px;
+      align-items: center; gap: 14px;
+      padding: 28px 34px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(18, 9, 12, 0.92), rgba(10, 6, 8, 0.95));
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.8), 0 0 30px rgba(220, 38, 38, 0.16);
+      max-width: 92vw;
     }
 
     /* HUD corner brackets */
     .hud-frame {
-      position: absolute;
-      width: 420px; height: 320px;
+      position: fixed;
+      inset: 12px;
       pointer-events: none;
+      z-index: 3;
     }
     .hud-frame::before, .hud-frame::after,
     .hud-frame .br, .hud-frame .bl {
       content: '';
       position: absolute;
       width: 28px; height: 28px;
-      border-color: #cc0000;
+      border-color: var(--red);
       border-style: solid;
+      opacity: 0.75;
     }
-    .hud-frame::before  { top: -1px;  left: -1px;  border-width: 2px 0 0 2px; }
-    .hud-frame::after   { top: -1px;  right: -1px; border-width: 2px 2px 0 0; }
-    .hud-frame .br      { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-    .hud-frame .bl      { bottom: -1px; left: -1px;  border-width: 0 0 2px 2px; }
+    .hud-frame::before  { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+    .hud-frame::after   { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+    .hud-frame .br      { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+    .hud-frame .bl      { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
 
     /* Akatsuki cloud logo */
     .gate-logo {
       width: 72px; height: auto;
-      filter: drop-shadow(0 0 12px #cc000088) drop-shadow(0 0 28px #ff000044);
+      filter: drop-shadow(0 0 12px rgba(255, 36, 36, 0.65));
       animation: logoPulse 2.4s ease-in-out infinite;
     }
     @keyframes logoPulse {
-      0%,100% { filter: drop-shadow(0 0 10px #cc000088) drop-shadow(0 0 24px #ff000044); }
-      50%     { filter: drop-shadow(0 0 22px #ff0000bb) drop-shadow(0 0 50px #ff000066); }
+      0%,100% { filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.55)); }
+      50%     { filter: drop-shadow(0 0 22px rgba(255, 36, 36, 0.85)); }
     }
 
     /* RedHEN title */
     .pw-title {
       margin: 0;
-      font: 900 44px/1 "Courier New", monospace;
-      color: #ff0000;
-      letter-spacing: 0.28em;
+      font: 900 clamp(2rem, 6vw, 2.75rem)/1 var(--mono);
+      color: var(--red-hi);
+      letter-spacing: 0.26em;
       text-transform: uppercase;
-      text-shadow: 0 0 10px #ff0000, 0 0 30px #ff000066, 0 0 60px #ff000033;
-      animation: redPulse 2s ease-in-out infinite;
+      text-shadow: 0 0 14px rgba(255, 36, 36, 0.65), 0 0 36px rgba(220, 38, 38, 0.3);
+      animation: redPulse 2.2s ease-in-out infinite;
     }
-    @keyframes redplus {
-      0%,100% { text-shadow: 0 0 8px #ff1a1a, 0 0 20px #ff1a1a88, 0 0 40px #ff000044; }
-      50%     { text-shadow: 0 0 18px #ff1a1a, 0 0 42px #ff1a1aaa, 0 0 80px #ff000066; }
+    @keyframes redPulse {
+      0%,100% { text-shadow: 0 0 12px rgba(255, 36, 36, 0.55), 0 0 28px rgba(220, 38, 38, 0.25); }
+      50%     { text-shadow: 0 0 20px rgba(255, 36, 36, 0.85), 0 0 48px rgba(220, 38, 38, 0.45); }
     }
 
     .pw-brand {
       margin: 0;
-      font: 11px/1 "Courier New", monospace;
-      color: #cc0000;
-      letter-spacing: 0.5em;
+      font: 700 11px/1 var(--mono);
+      color: var(--ink-sub);
+      letter-spacing: 0.35em;
       text-transform: uppercase;
-      opacity: 0.8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(220, 38, 38, 0.35);
     }
 
     .pw-sub {
       margin: 0;
-      color: #00ff41;
-      font: 12px/1 "Courier New", monospace;
-      letter-spacing: 0.18em;
-      text-shadow: 0 0 8px #00ff41;
+      color: var(--ink);
+      font: 12px/1.4 var(--mono);
+      letter-spacing: 0.16em;
+      text-shadow: 0 0 10px rgba(252, 165, 165, 0.35);
     }
 
     /* input group */
@@ -94,53 +117,58 @@
     }
     #pwInput {
       width: 100%; padding: 12px 18px;
-      background: rgba(0,0,0,0.85);
-      border: 1px solid #cc000066;
-      color: #ff1900;
-      font: 15px/1 "Courier New", monospace;
+      background: var(--box);
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      border-radius: 8px;
+      color: var(--ink);
+      font: 15px/1 var(--mono);
       letter-spacing: 0.12em;
       outline: none; text-align: center;
-      caret-color: #ff1a1a;
+      caret-color: var(--red-hi);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     #pwInput:focus {
-      border-color: #ff1a1a;
-      box-shadow: 0 0 12px #ff1a1a44, inset 0 0 10px #ff000011;
+      border-color: var(--red-hi);
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.35);
     }
 
     #pwBtn {
       width: 100%; padding: 11px 0;
-      background: transparent;
-      border: 1px solid #cc0000;
-      color: #cc0000;
-      font: 700 12px/1 "Courier New", monospace;
-      letter-spacing: 0.3em;
+      background: linear-gradient(180deg, rgba(220, 38, 38, 0.28), rgba(127, 29, 29, 0.32));
+      border: 1px solid var(--red-hi);
+      border-radius: 8px;
+      color: #fff;
+      font: 700 12px/1 var(--mono);
+      letter-spacing: 0.28em;
       text-transform: uppercase;
       cursor: pointer;
       transition: all 0.15s;
       position: relative; overflow: hidden;
+      box-shadow: 0 0 16px rgba(220, 38, 38, 0.25);
     }
     #pwBtn::before {
       content: '';
       position: absolute; inset: 0;
-      background: linear-gradient(90deg, transparent, #ff000022, transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
       transform: translateX(-100%);
       transition: transform 0.4s;
     }
     #pwBtn:hover::before { transform: translateX(100%); }
-    #pwBtn:hover { background: #cc000022; color: #ff0000; box-shadow: 0 0 20px #cc000055; }
+    #pwBtn:hover {
+      background: rgba(220, 38, 38, 0.42);
+      box-shadow: 0 0 24px rgba(255, 36, 36, 0.45);
+    }
 
     #pwError {
-      color: #ff6666; font: 11px/1 "Courier New", monospace;
+      color: #ff6b6b; font: 11px/1 var(--mono);
       letter-spacing: 0.08em; min-height: 14px;
-      text-shadow: 0 0 6px #ff4444;
     }
 
     /* scan pulse line on gate */
     .gate-scanpulse {
-      position: absolute; inset: 0; pointer-events: none;
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
       background: linear-gradient(to bottom,
-        transparent 0%, rgba(255,0,0,0.03) 50%, transparent 100%);
+        transparent 0%, rgba(220, 38, 38, 0.04) 50%, transparent 100%);
       animation: scanPulse 3s linear infinite;
     }
     @keyframes scanPulse {
@@ -150,19 +178,21 @@
 
     /* credits */
     .pw-credits {
-      position: absolute; bottom: 14px; right: 16px; z-index: 2;
+      position: fixed; bottom: 16px; right: 20px; z-index: 5;
       list-style: none; margin: 0; padding: 0; text-align: right;
     }
     .pw-credits li {
-      font: 10px/1.9 "Courier New", monospace;
-      color: #666; letter-spacing: 0.05em;
+      font: 10px/1.9 var(--mono);
+      color: var(--ink-sub);
+      opacity: 0.85;
+      letter-spacing: 0.05em;
     }
-    .pw-credits li a { color: #cc0000; text-decoration: none; }
-    .pw-credits li a:hover { color: #ff0000; }
+    .pw-credits li a { color: var(--red-hi); text-decoration: none; }
+    .pw-credits li a:hover { text-decoration: underline; }
     .led {
       display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-      background: #cc0000; margin-right: 6px; vertical-align: middle;
-      box-shadow: 0 0 5px #cc0000;
+      background: var(--red-hi); margin-right: 6px; vertical-align: middle;
+      box-shadow: 0 0 6px rgba(255, 36, 36, 0.8);
       animation: ledBlink 1.2s step-start infinite;
     }
     .pw-credits li:nth-child(1) .led { animation-delay: 0.0s; }
@@ -171,15 +201,49 @@
     .pw-credits li:nth-child(4) .led { animation-delay: 0.6s; }
     .pw-credits li:nth-child(5) .led { animation-delay: 0.8s; }
     .pw-credits li:nth-child(6) .led { animation-delay: 1.0s; }
-    @keyframes ledBlink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+    @keyframes ledBlink { 0%,49%{opacity:1} 50%,100%{opacity:0.25} }
 
     /* version tag bottom-left */
     .pw-version {
-      position: absolute; bottom: 14px; left: 16px; z-index: 2;
-      font: 10px/1 "Courier New", monospace;
-      color: #333; letter-spacing: 0.08em;
+      position: fixed; bottom: 16px; left: 20px; z-index: 5;
+      font: 10px/1 var(--mono);
+      color: var(--ink-sub);
+      opacity: 0.85;
+      letter-spacing: 0.08em;
     }
-    .pw-version span { color: #cc0000; }
+    .pw-version span { color: var(--red-hi); font-weight: 700; }
+
+    /* ══ MAIN PAGE OVERRIDES FOR CLEAN RED/BLACK THEME ═════════════ */
+    body {
+      background: var(--bg) !important;
+      color: var(--ink) !important;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(circle at 50% 20%, rgba(220, 38, 38, 0.14), transparent 58%);
+    }
+    .content {
+      background: linear-gradient(180deg, rgba(18, 9, 12, 0.92), var(--panel)) !important;
+      border-color: rgba(220, 38, 38, 0.4) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 28px rgba(220, 38, 38, 0.16) !important;
+    }
+    .brand-line {
+      color: var(--ink-sub) !important;
+    }
+    .brand-line .author {
+      color: var(--red-hi) !important;
+    }
+    .subtitle,
+    .status {
+      color: var(--ink) !important;
+      text-shadow: 0 0 10px rgba(252, 165, 165, 0.35) !important;
+    }
+    .hud-left-strip,
+    .hud-right-strip {
+      color: rgba(248, 113, 113, 0.55) !important;
+    }
   </style>
 </head>
 <body>
@@ -257,9 +321,9 @@
       for(var i=0;i<cols;i++){
         var ch=CHARS[Math.floor(Math.random()*CHARS.length)];
         var y=drops[i]*16;
-        if(Math.random()<0.05) ctx.fillStyle="#ff0000";
+        if(Math.random()<0.05) ctx.fillStyle="#ff2424";
         else if(Math.random()<0.07) ctx.fillStyle="#ffffff";
-        else ctx.fillStyle=Math.random()<0.18?"#cc0000":"#550000";
+        else ctx.fillStyle=Math.random()<0.18?"#dc2626":"#7f1d1d";
         ctx.font="13px 'Courier New',monospace";
         ctx.fillText(ch,i*16,y);
         if(y>cvs.height&&Math.random()>0.975) drops[i]=0;
@@ -301,7 +365,7 @@
           vx:(Math.random()-0.5)*0.4, vy:(Math.random()-0.5)*0.4,
           r:Math.random()*1.5+0.5,
           a:Math.random(),
-          col:Math.random()<0.6?"#cc0000":"#00ff41"
+          col:Math.random()<0.75?"#dc2626":"#fca5a5"
         });
       }
 
