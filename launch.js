@@ -47,5 +47,5 @@
 
   /* NO AUTO-START. The user must click to begin. */
   if (countEl) countEl.textContent =
-    "PhantomHEN ready. 14.02 / 14.04 kernel exploit loaded. Click to begin.";
+    "RedHEN ready. 14.02 / 14.04 kernel exploit loaded. Click to begin.";
 })();
