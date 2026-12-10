@@ -9,7 +9,7 @@ html, body { height:100%; overflow:hidden; }
 body {
   display:flex; align-items:center; justify-content:center;
   font-family:"Courier New",Courier,monospace;
-  color:#00ff41; background:#000;
+  color:#780000; background:#000;
 }
 
 /* ── matrix canvas ───────────────────────────────────────────────── */
@@ -177,22 +177,22 @@ body {
 
 /* ── subtitle ────────────────────────────────────────────────────── */
 .subtitle {
-  color:#00ff41;
+  color:#780000;
   font-size:clamp(0.65rem,1.8vw,0.82rem);
   letter-spacing:0.1em;
   margin-bottom:16px;
-  text-shadow:0 0 6px rgba(0,255,65,0.7);
+  text-shadow:0 0 6px rgba(120,0,0,0.7);
   opacity:0.85;
 }
 
 /* ── status ──────────────────────────────────────────────────────── */
 .status {
-  color:#00ff41;
+  color:#780000;
   font-size:clamp(0.7rem,1.8vw,0.9rem);
   letter-spacing:0.1em;
   min-height:1.4em;
   margin-bottom:18px;
-  text-shadow:0 0 8px rgba(0,255,65,0.9);
+  text-shadow:0 0 8px rgba(120,0,0,0.9);
   animation:blink-caret 1.2s step-end infinite;
 }
 @keyframes blink-caret { 0%,100%{opacity:1} 50%{opacity:0.6} }
